@@ -1,0 +1,131 @@
+# 📁 latent-temple
+
+
+# --- Core README ---
+# README.md
+"""
+# Latent Temple
+
+
+Voice-to-image DreamBooth diffusion powered by Whisper, LoRA, cats, and prophecy.
+Run entirely in-browser or on server with support for Hugging Face Spaces, Discord, and quantized Doom compatibility.
+"""
+
+
+# --- Whisper transcription ---
+# whisper_to_prompt/transcribe.py
+import whisper
+import sounddevice as sd
+import numpy as np
+import queue
+import sys
+
+
+model = whisper.load_model("base")
+q = queue.Queue()
+
+
+def callback(indata, frames, time, status):
+q.put(indata.copy())
+
+
+def record_audio(duration=5):
+samplerate = 16000
+with sd.InputStream(samplerate=samplerate, channels=1, callback=callback):
+print("Recording...")audio = np.empty((duration * samplerate, 1))
+for i in range(0, duration * samplerate, 1024):
+audio[i:i+1024] = q.get()
+print("Finished.")
+return audio.flatten()
+
+
+def transcribe():
+audio = record_audio()
+result = model.transcribe(audio, fp16=False)
+print("Prompt:", result['text'])
+
+
+if __name__ == '__main__':
+transcribe()
+
+
+# --- LoRA Fine-Tuning Script ---
+# dreambooth_lora/train.py
+"""
+Placeholder for DreamBooth LoRA training script.
+Uses PEFT + Diffusers. Configure with instance images and prompt.
+"""
+
+
+# --- Diffusion Backend ---
+# diffusion_backend/model.py
+"""
+Placeholder for SD inference engine loading pretrained model + LoRA weights.
+"""
+
+
+# --- Quantization Script ---
+# diffusion_backend/quantize.py
+"""Placeholder for 4-bit quantization tools using bitsandbytes or GGML.
+"""
+
+
+# --- Browser Frontend ---
+# web/index.html
+"""
+<!DOCTYPE html>
+<html>
+<head>
+<title>Latent Temple</title>
+</head>
+<body>
+<h1>🎙️ Speak Your Prompt</h1>
+<button onclick="startRecording()">🎤 Start</button>
+<p id="output"></p>
+<script src="script.js"></script>
+</body>
+</html>
+"""
+
+
+# web/script.js
+"""
+function startRecording() {
+fetch('/record')
+.then(response => response.json())
+.then(data => {
+document.getElementById("output").innerText = data.prompt;
+});
+}
+"""# --- Discord Bot ---
+# discord_bot/bot.py
+"""
+Placeholder for Discord bot using discord.py
+Listens to VC, transcribes with Whisper, generates image with diffusion backend
+"""
+
+
+# --- Model Card ---
+# model_cards/sks-cat-aura-v1.0.md
+"""
+---
+tags:
+- stable-diffusion
+- lora
+- cat
+- aura
+- dreambooth
+---
+
+
+# SKS Cat Aura v1.0
+
+
+A LoRA fine-tuned model on cat portraits glowing with psychic auras.
+"""
+
+
+# --- Hugging Face Space ---
+# hf_space/app.py
+"""Placeholder for Gradio app supporting voice input + image output with privacy toggle
+"""      
